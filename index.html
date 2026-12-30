@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رسالة خاصة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a1025 0%, #09060e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.9);
+        }
+
+        /* --- المرحلة 1: الورقة الملفوفة والفيونكة والشمعة --- */
+        .scene-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        /* الشمعة */
+        .candle-wrapper {
+            position: relative;
+            width: 40px;
+            height: 130px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            transition: transform 0.5s ease;
+        }
+
+        .flame {
+            width: 18px;
+            height: 36px;
+            background: radial-gradient(circle at bottom, #fff 10%, #ffeb3b 40%, #ff5722 80%, transparent 100%);
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 25px #ff9800, 0 0 50px #ff5722;
+            animation: flicker 0.15s infinite alternate;
+            transform-origin: bottom center;
+            transition: all 0.6s ease;
+        }
+
+        .flame.big {
+            transform: scale(2.8) translateY(-10px);
+            box-shadow: 0 0 60px #ff9800, 0 0 120px #ff3d00;
+        }
+
+        .wick {
+            width: 3px;
+            height: 10px;
+            background: #222;
+        }
+
+        .candle-body {
+            width: 36px;
+            height: 90px;
+            background: linear-gradient(to right, #e0d6c5, #fff7e6, #cbbba0);
+            border-radius: 6px;
+            box-shadow: inset 0 -10px 15px rgba(0,0,0,0.2);
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-2deg); }
+            100% { transform: scale(1.08) rotate(2deg); }
+        }
+
+        /* الورقة الملفوفة بالعرض */
+        .scroll-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: filter 0.8s ease, opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .scroll-wrapper.burning {
+            filter: brightness(2) sepia(1) hue-rotate(-30deg) blur(4px);
+            opacity: 0;
+            transform: scale(1.1) translateY(-30px);
+        }
+
+        .scroll-roll {
+            width: 28px;
+            height: 220px;
+            background: linear-gradient(to right, #c9a97e, #f4e4c1, #a68256);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            z-index: 3;
+            transition: all 1s ease;
+        }
+
+        .scroll-paper {
+            width: 0;
+            height: 200px;
+            background: linear-gradient(135deg, #f8ecd1, #e8d5b0);
+            box-shadow: inset 0 0 25px rgba(139, 90, 43, 0.35);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .scroll-wrapper.open .scroll-paper {
+            width: 320px;
+            padding: 20px;
+        }
+
+        /* الفيونكة الحمراء */
+        .ribbon-container {
+            position: absolute;
+            z-index: 4;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.7s ease;
+        }
+
+        .ribbon-container.pulled {
+            transform: translateY(-140px) scale(0.3) rotate(25deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .ribbon-band {
+            width: 18px;
+            height: 215px;
+            background: linear-gradient(to right, #8b0000, #e60023, #8b0000);
+            position: absolute;
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(230, 0, 35, 0.5);
+        }
+
+        .bow {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bow-left, .bow-right {
+            width: 45px;
+            height: 30px;
+            background: #e60023;
+            border-radius: 50% 50% 50% 10%;
+            box-shadow: 0 0 15px rgba(255, 0, 50, 0.7);
+            border: 2px solid #ff4d6d;
+        }
+
+        .bow-left { transform: rotate(-20deg) translateX(8px); }
+        .bow-right { transform: rotate(200deg) translateX(8px); }
+
+        .bow-center {
+            width: 20px;
+            height: 20px;
+            background: #b3001b;
+            border-radius: 50%;
+            position: absolute;
+            z-index: 6;
+            box-shadow: 0 0 10px #ff4d6d;
+        }
+
+        .hint-text {
+            position: absolute;
+            bottom: -45px;
+            font-size: 13px;
+            color: #ffb3c1;
+            white-space: nowrap;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* خانة السرش الببل جوا الورقة */
+        .bubble-search-box {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease 0.6s;
+            width: 100%;
+            text-align: center;
+        }
+
+        .scroll-wrapper.open .bubble-search-box {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .bubble-input {
+            width: 90%;
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 2px solid #ff6ec7;
+            background: rgba(20, 10, 30, 0.85);
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            outline: none;
+            text-shadow: 0 0 10px #ff6ec7, 0 0 20px #00f0ff;
+            box-shadow: 0 0 18px rgba(255, 110, 199, 0.5), inset 0 0 10px rgba(0, 240, 255, 0.3);
+            transition: 0.3s;
+        }
+
+        .bubble-input::placeholder {
+            color: #e0b0ff;
+            font-size: 14px;
+            text-shadow: none;
+        }
+
+        .bubble-input:focus {
+            box-shadow: 0 0 25px #00f0ff, inset 0 0 12px #ff6ec7;
+            border-color: #00f0ff;
+        }
+
+        .unlock-btn {
+            margin-top: 12px;
+            padding: 8px 24px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(45deg, #ff2e63, #7b2cbf);
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 46, 99, 0.6);
+            transition: transform 0.2s;
+        }
+
+        .unlock-btn:hover { transform: scale(1.07); }
+
+        .error-msg {
+            color: #b3001b;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 6px;
+            min-height: 16px;
+        }
+
+        /* --- المرحلة 3: السؤال والزرارين --- */
+        .bubble-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.35), inset 0 0 25px rgba(255, 255, 255, 0.15);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bubble-card h2 {
+            font-size: 22px;
+            line-height: 1.5;
+            text-shadow: 0 0 12px #00f0ff;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 25px;
+            margin-top: 35px;
+        }
+
+        .neon-bubble-btn {
+            padding: 14px 36px;
+            border-radius: 50px;
+            font-size: 19px;
+            font-weight: bold;
+            border: 2px solid;
+            cursor: pointer;
+            background: rgba(0,0,0,0.4);
+            color: #fff;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-no {
+            border-color: #ff1744;
+            box-shadow: 0 0 20px #ff1744, inset 0 0 10px #ff1744;
+            text-shadow: 0 0 8px #ff1744;
+        }
+
+        .btn-yes {
+            border-color: #00e676;
+            box-shadow: 0 0 20px #00e676, inset 0 0 10px #00e676;
+            text-shadow: 0 0 8px #00e676;
+        }
+
+        .neon-bubble-btn:hover { transform: scale(1.1); }
+
+        .disappointed-text {
+            font-size: 28px;
+            color: #ff5252;
+            text-shadow: 0 0 20px #ff1744;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* --- المرحلة 4: الكويز --- */
+        .quiz-box {
+            background: rgba(20, 15, 35, 0.85);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 240, 255, 0.4);
+            border-radius: 28px;
+            padding: 30px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.25);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        .quiz-step {
+            font-size: 13px;
+            color: #00f0ff;
+            margin-bottom: 10px;
+        }
+
+        .quiz-question {
+            font-size: 21px;
+            margin-bottom: 22px;
+            line-height: 1.4;
+        }
+
+        .quiz-input {
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 50px;
+            border: 2px solid #7b2cbf;
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .option-btn:hover {
+            border-color: #ff6ec7;
+            box-shadow: 0 0 15px rgba(255, 110, 199, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* --- المرحلة 5: Wait... --- */
+        .wait-text {
+            font-size: 46px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #fff;
+            text-shadow: 0 0 15px #00f0ff, 0 0 35px #ff6ec7;
+            animation: pulse 1.2s infinite;
+        }
+
+        /* --- المرحلة 6: الوردة والرسالة --- */
+        .rose-click-hint {
+            position: absolute;
+            bottom: 12%;
+            font-size: 16px;
+            color: #ffb3c1;
+            text-shadow: 0 0 10px #ff2e63;
+            animation: pulse 1.2s infinite;
+            cursor: pointer;
+            z-index: 15;
+            background: rgba(0,0,0,0.4);
+            padding: 8px 20px;
+            border-radius: 50px;
+            border: 1px solid #ff2e63;
+        }
+
+        .final-message-box {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 110, 199, 0.5);
+            border-radius: 24px;
+            padding: 25px;
+            max-width: 460px;
+            text-align: center;
+            line-height: 1.9;
+            font-size: 17px;
+            box-shadow: 0 0 35px rgba(255, 46, 99, 0.35);
+            z-index: 15;
+        }
+
+        .final-next-btn {
+            margin-top: 20px;
+            padding: 10px 26px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(45deg, #ff2e63, #ff6ec7);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 46, 99, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- 1. مشهد الورقة الملفوفة والفيونكة والشمعة -->
+    <div class="screen" id="screen-scroll">
+        <div class="scene-container">
+            <div class="scroll-wrapper" id="scrollWrapper">
+                <div class="scroll-roll"></div>
+                <div class="scroll-paper">
+                    <div class="bubble-search-box">
+                        <input type="text" id="nameInput" class="bubble-input" placeholder="اكتبي اسمك هنا...">
+                        <br>
+                        <button class="unlock-btn" onclick="checkName()">افتح الرسالة</button>
+                        <div class="error-msg" id="nameError"></div>
+                    </div>
+                </div>
+                <div class="scroll-roll"></div>
+
+                <!-- الفيونكة الحمراء -->
+                <div class="ribbon-container" id="ribbon" onclick="openScroll()">
+                    <div class="ribbon-band"></div>
+                    <div class="bow">
+                        <div class="bow-left"></div>
+                        <div class="bow-center"></div>
+                        <div class="bow-right"></div>
+                    </div>
+                    <div class="hint-text">شدّي الفيونكة الحمراء ✨</div>
+                </div>
+            </div>
+
+            <!-- الشمعة -->
+            <div class="candle-wrapper">
+                <div class="flame" id="flame"></div>
+                <div class="wick"></div>
+                <div class="candle-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. شاشة Welcome (بتشتغل على الـ Canvas) -->
+    <div class="screen hidden" id="screen-welcome"></div>
+
+    <!-- 3. شاشة السؤال الأول (عارفة غنوة كويس ولا لأ) -->
+    <div class="screen hidden" id="screen-ask">
+        <div class="bubble-card">
+            <h2>انتي عرفاني كويس<br>ولا لا؟ 😁</h2>
+        </div>
+        <div class="btn-group">
+            <button class="neon-bubble-btn btn-no" onclick="clickedNo()">لا</button>
+            <button class="neon-bubble-btn btn-yes" onclick="startQuiz()">أكيد</button>
+        </div>
+    </div>
+
+    <!-- 3.5 شاشة لو داست لا -->
+    <div class="screen hidden" id="screen-disappointed">
+        <div class="disappointed-text">I was disappointed in you</div>
+        <button class="neon-bubble-btn btn-yes" style="margin-top:30px; font-size:15px;" onclick="backToAsk()">هحاول تاني 😅</button>
+    </div>
+
+    <!-- 4. شاشة الكويز (3 أسئلة) -->
+    <div class="screen hidden" id="screen-quiz">
+        <div class="quiz-box" id="quizBox">
+            <div class="quiz-step" id="quizStep">السؤال 1 من 3</div>
+            <div class="quiz-question" id="quizQuestion"></div>
+            <div id="quizBody"></div>
+        </div>
+    </div>
+
+    <!-- 5. شاشة ... Wait -->
+    <div class="screen hidden" id="screen-wait">
+        <div class="wait-text">... Wait</div>
+    </div>
+
+    <!-- 6. شاشة الوردة (الوردة على الـ Canvas) -->
+    <div class="screen hidden" id="screen-rose" onclick="showFinalMessage()">
+        <div class="rose-click-hint hidden" id="roseHint">دوسي على الوردة 🌹</div>
+    </div>
+
+    <!-- 7. شاشة الرسالة -->
+    <div class="screen hidden" id="screen-message">
+        <div class="final-message-box">
+            <p>
+                وجودك في أي يوم بيفرق وبيخلي الدنيا أهدى وألطف بكتير.
+                حقيقي نعمة كبيرة إن يكون فيه أخت وشخصية جدعة وسند حقيقي دايماً في ضهري،
+                بنضحك ونشارك التفاصيل الصغيرة اللي بتدي للأيام طعم مختلف.<br><br>
+                ربنا يخليكي دايماً بخير ويجعل أيامك كلها راحة وفرحة ونجاح،
+                وخليكي دايماً عارفة إنك غالية جداً ومكانك كبير أوي عندي. 🤍✨
+            </p>
+            <button class="final-next-btn" onclick="showThankYou()">كمّلي ✨</button>
+        </div>
+    </div>
+
+    <!-- 8. شاشة Thank you (على الـ Canvas) -->
+    <div class="screen hidden" id="screen-thanks"></div>
+
+    <script>
+        const canvas = document.getElementById('fxCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let particles = [];
+        let pixelTargets = [];
+        let mode = 'idle'; // idle, explode, pixel
+
+        class Particle {
+            constructor(x, y, color, vx, vy, size, life, isPixelTarget = false, tx = 0, ty = 0) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.vx = vx;
+                this.vy = vy;
+                this.size = size;
+                this.life = life;
+                this.maxLife = life;
+                this.isPixelTarget = isPixelTarget;
+                this.tx = tx;
+                this.ty = ty;
+            }
+            update() {
+                if (this.isPixelTarget) {
+                    this.x += (this.tx - this.x) * 0.08;
+                    this.y += (this.ty - this.y) * 0.08;
+                } else {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vy += 0.06;
+                    this.life--;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.isPixelTarget ? 1 : Math.max(this.life / this.maxLife, 0);
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                if (this.isPixelTarget) {
+                    ctx.fillRect(this.x, this.y, this.size, this.size);
+                } else {
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (!p.isPixelTarget && p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        function createExplosion(x, y, colors = ['#ff6ec7', '#00f0ff', '#ffeb3b', '#ff2e63']) {
+            for (let i = 0; i < 85; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8 + 2;
+                particles.push(new Particle(
+                    x, y,
+                    colors[Math.floor(Math.random() * colors.length)],
+                    Math.cos(angle) * speed,
+                    Math.sin(angle) * speed,
+                    Math.random() * 4 + 2,
+                    Math.random() * 45 + 30
+                ));
+            }
+        }
+
+        function buildPixelText(text, color = '#00f0ff', fontSize = 48) {
+            particles = [];
+            const off = document.createElement('canvas');
+            const octx = off.getContext('2d');
+            off.width = width;
+            off.height = height;
+
+            let actualSize = Math.min(fontSize, Math.floor(width / (text.length * 0.65)));
+            octx.font = `bold ${actualSize}px Segoe UI, sans-serif`;
+            octx.fillStyle = '#fff';
+            octx.textAlign = 'center';
+            octx.textBaseline = 'middle';
+            octx.fillText(text, width / 2, height / 2);
+
+            const data = octx.getImageData(0, 0, width, height).data;
+            const gap = Math.max(4, Math.floor(actualSize / 9));
+
+            for (let y = 0; y < height; y += gap) {
+                for (let x = 0; x < width; x += gap) {
+                    const idx = (y * width + x) * 4;
+                    if (data[idx + 3] > 128) {
+                        const startX = Math.random() * width;
+                        const startY = Math.random() * height;
+                        const pColor = Math.random() > 0.3 ? color : '#ffffff';
+                        particles.push(new Particle(startX, startY, pColor, 0, 0, gap - 1, 999, true, x, y));
+                    }
+                }
+            }
+        }
+
+        function buildPixelRose() {
+            particles = [];
+            const cx = width / 2;
+            const cy = height / 2 - 40;
+            const scale = Math.min(width, height) * 0.22;
+
+            // بتلات الوردة (معادلة رياضية لشكل وردة)
+            for (let t = 0; t < Math.PI * 2; t += 0.03) {
+                for (let rFactor = 0.25; rFactor <= 1; rFactor += 0.22) {
+                    const r = Math.cos(4 * t) * scale * rFactor;
+                    const x = cx + r * Math.cos(t);
+                    const y = cy + r * Math.sin(t);
+                    particles.push(new Particle(
+                        Math.random() * width, Math.random() * height,
+                        Math.random() > 0.2 ? '#ff2e63' : '#ff8fab',
+                        0, 0, 4, 999, true, x, y
+                    ));
+                }
+            }
+            // الساق
+            for (let s = 0; s < scale * 1.4; s += 7) {
+                particles.push(new Particle(
+                    Math.random() * width, Math.random() * height,
+                    '#00e676', 0, 0, 4, 999, true, cx, cy + scale * 0.35 + s
+                ));
+            }
+            // الأوراق الجانبية
+            for (let l = 0; l < 18; l++) {
+                const lx = cx - l * 3;
+                const ly = cy + scale * 0.9 - Math.sin(l * 0.2) * 18;
+                particles.push(new Particle(Math.random() * width, Math.random() * height, '#00c853', 0, 0, 4, 999, true, lx, ly));
+                particles.push(new Particle(Math.random() * width, Math.random() * height, '#00c853', 0, 0, 4, 999, true, cx + l * 3, ly + 15));
+            }
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // --- الخطوة 1: فتح الفيونكة ---
+        function openScroll() {
+            document.getElementById('ribbon').classList.add('pulled');
+            setTimeout(() => {
+                document.getElementById('scrollWrapper').classList.add('open');
+                setTimeout(() => document.getElementById('nameInput').focus(), 800);
+            }, 350);
+        }
+
+        // السماح بـ Enter في خانة الاسم
+        document.getElementById('nameInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkName();
+        });
+
+        function checkName() {
+            const val = document.getElementById('nameInput').value.trim();
+            const err = document.getElementById('nameError');
+            if (val === 'رودي' || val === 'يويتي') {
+                err.textContent = '';
+                const rect = document.getElementById('nameInput').getBoundingClientRect();
+                createExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#ff9800', '#ff5722', '#ffeb3b', '#ff6ec7']);
+                document.getElementById('flame').classList.add('big');
+                document.getElementById('scrollWrapper').classList.add('burning');
+
+                setTimeout(() => {
+                    showScreen('screen-welcome');
+                    buildPixelText('Welcome my dear sister', '#00f0ff', 54);
+                    setTimeout(() => {
+                        particles = [];
+                        showScreen('screen-ask');
+                    }, 3600);
+                }, 900);
+            } else {
+                err.textContent = 'الاسم مش صح.. جربي تاني 😉';
+            }
+        }
+
+        // --- الخطوة 3 ---
+        function clickedNo() {
+            showScreen('screen-disappointed');
+        }
+        function backToAsk() {
+            showScreen('screen-ask');
+        }
+
+        // --- الخطوة 4: الكويز ---
+        let quizIndex = 0;
+        function startQuiz() {
+            quizIndex = 0;
+            showScreen('screen-quiz');
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const step = document.getElementById('quizStep');
+            const q = document.getElementById('quizQuestion');
+            const body = document.getElementById('quizBody');
+            step.textContent = `السؤال ${quizIndex + 1} من 3`;
+
+            if (quizIndex === 0) {
+                q.textContent = 'أنا بحب لون إيه؟';
+                body.innerHTML = `
+                    <input type="text" id="quizAns" class="quiz-input" placeholder="اكتبي اللون...">
+                    <button class="unlock-btn" onclick="nextQuiz()">التالي</button>
+                `;
+            } else if (quizIndex === 1) {
+                q.textContent = 'أنا بتضايق من إيه؟';
+                body.innerHTML = `
+                    <input type="text" id="quizAns" class="quiz-input" placeholder="اكتبي إجابتك...">
+                    <button class="unlock-btn" onclick="nextQuiz()">التالي</button>
+                `;
+            } else if (quizIndex === 2) {
+                q.textContent = 'مين شخصيتي المفضلة اللي مقدرش أبعد عنها؟';
+                body.innerHTML = `
+                    <div class="quiz-options">
+                        <button class="option-btn" onclick="pickFinal('انتي')">انتي</button>
+                        <button class="option-btn" onclick="pickFinal('شخص صادق')">شخص صادق</button>
+                        <button class="option-btn" onclick="pickFinal('صاحب معين')">صاحب معين</button>
+                    </div>
+                `;
+            }
+        }
+
+        function nextQuiz() {
+            quizIndex++;
+            renderQuiz();
+        }
+
+        function pickFinal(choice) {
+            if (choice === 'انتي') {
+                const box = document.getElementById('quizBox');
+                const rect = box.getBoundingClientRect();
+                createExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2, ['#ff6ec7', '#00f0ff', '#ffeb3b', '#ff2e63', '#00e676']);
+                box.style.transform = 'scale(1.4)';
+                box.style.opacity = '0';
+
+                setTimeout(() => {
+                    showScreen('screen-wait');
+                    setTimeout(() => {
+                        showScreen('screen-rose');
+                        buildPixelRose();
+                        setTimeout(() => {
+                            document.getElementById('roseHint').classList.remove('hidden');
+                        }, 1800);
+                    }, 2200);
+                }, 450);
+            } else {
+                const box = document.getElementById('quizBox');
+                box.animate([
+                    { transform: 'translateX(-8px)' },
+                    { transform: 'translateX(8px)' },
+                    { transform: 'translateX(0)' }
+                ], { duration: 250, iterations: 2 });
+            }
+        }
+
+        // --- الخطوة 6 و 7 ---
+        function showFinalMessage() {
+            const hint = document.getElementById('roseHint');
+            if (hint.classList.contains('hidden')) return;
+            particles = [];
+            showScreen('screen-message');
+        }
+
+        function showThankYou() {
+            showScreen('screen-thanks');
+            buildPixelText('Thank you my 🫶🏻sister', '#ff6ec7', 50);
+        }
+    </script>
+</body>
+</html>
